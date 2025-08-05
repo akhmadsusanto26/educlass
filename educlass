@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduClass Mr.Akhmad - Manajemen Kelas Terpadu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+        .pulse-qr { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-blue-500">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-500 text-white p-2 rounded-lg">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">EduClass</h1>
+                        <p class="text-sm text-gray-600">Manajemen Kelas Terpadu</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">Pak Budi Santoso</p>
+                        <p class="text-xs text-gray-600">Guru Matematika</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+                        BS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-xl shadow-lg mb-8 overflow-hidden">
+            <div class="flex flex-wrap border-b">
+                <button onclick="showModule('presensi')" class="tab-btn px-6 py-4 text-sm font-medium text-blue-600 border-b-2 border-blue-600 bg-blue-50" data-module="presensi">
+                    📋 Presensi & Laporan
+                </button>
+                <button onclick="showModule('jurnal')" class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-gray-50" data-module="jurnal">
+                    📚 Jurnal & Jadwal
+                </button>
+                <button onclick="showModule('penilaian')" class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-gray-50" data-module="penilaian">
+                    📊 Penilaian & Analisis
+                </button>
+                <button onclick="showModule('interaksi')" class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-gray-50" data-module="interaksi">
+                    💬 Interaksi Pembelajaran
+                </button>
+                <button onclick="showModule('database')" class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-gray-50" data-module="database">
+                    🗄️ Manajemen Database
+                </button>
+            </div>
+        </div>
+
+        <!-- Modul 1: Presensi dan Pelaporan Kehadiran -->
+        <div id="presensi-module" class="module-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- QR Code Generator -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">QR Code Presensi</h2>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-green-600 font-medium">Aktif</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div id="qr-container" class="bg-gray-50 p-6 rounded-lg mb-4 pulse-qr">
+                            <canvas id="qr-code" class="mx-auto"></canvas>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                            <p class="text-sm text-blue-800 mb-2">
+                                <strong>Mata Pelajaran:</strong> <span id="current-subject">Matematika</span>
+                            </p>
+                            <p class="text-sm text-blue-800 mb-2">
+                                <strong>Kelas:</strong> <span id="current-class">X-A</span>
+                            </p>
+                            <p class="text-sm text-blue-800">
+                                <strong>Waktu Berlaku:</strong> <span id="qr-timer">04:32</span>
+                            </p>
+                        </div>
+                        <button onclick="generateNewQR()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            🔄 Generate QR Baru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Presensi Real-time -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Presensi Hari Ini</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600" id="hadir-count">23</div>
+                            <div class="text-sm text-green-800">Hadir</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-red-600" id="tidak-hadir-count">7</div>
+                            <div class="text-sm text-red-800">Tidak Hadir</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 max-h-64 overflow-y-auto">
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold">AS</div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Ahmad Syahrul</p>
+                                    <p class="text-xs text-gray-600">08:15 WIB</p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-green-500 text-white px-2 py-1 rounded-full">Hadir</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold">SP</div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Siti Permata</p>
+                                    <p class="text-xs text-gray-600">08:12 WIB</p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-green-500 text-white px-2 py-1 rounded-full">Hadir</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs font-bold">RH</div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Rina Handayani</p>
+                                    <p class="text-xs text-gray-600">Izin sakit</p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-yellow-500 text-white px-2 py-1 rounded-full">Izin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laporan Kehadiran -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">Laporan Kehadiran</h2>
+                    <div class="flex space-x-2">
+                        <button onclick="exportToExcel('attendance')" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            📊 Export Excel
+                        </button>
+                        <button onclick="exportToPDF('attendance')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            📄 Export PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <option>Semua Kelas</option>
+                        <option>X-A</option>
+                        <option>X-B</option>
+                        <option>XI-A</option>
+                    </select>
+                    <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <option>Semua Mata Pelajaran</option>
+                        <option>Matematika</option>
+                        <option>Fisika</option>
+                        <option>Kimia</option>
+                    </select>
+                    <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <option>Periode Waktu</option>
+                        <option>Hari Ini</option>
+                        <option>Minggu Ini</option>
+                        <option>Bulan Ini</option>
+                    </select>
+                    <button onclick="filterAttendance()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        🔍 Filter
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Nama Siswa</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Kelas</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Mata Pelajaran</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Tanggal</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Status</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">Ahmad Syahrul</td>
+                                <td class="px-4 py-3 text-gray-600">X-A</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">15 Nov 2024</td>
+                                <td class="px-4 py-3"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Hadir</span></td>
+                                <td class="px-4 py-3 text-gray-600">08:15</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">Siti Permata</td>
+                                <td class="px-4 py-3 text-gray-600">X-A</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">15 Nov 2024</td>
+                                <td class="px-4 py-3"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Hadir</span></td>
+                                <td class="px-4 py-3 text-gray-600">08:12</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">Rina Handayani</td>
+                                <td class="px-4 py-3 text-gray-600">X-A</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">15 Nov 2024</td>
+                                <td class="px-4 py-3"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Izin</span></td>
+                                <td class="px-4 py-3 text-gray-600">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modul 2: Jurnal Pembelajaran & Jadwal -->
+        <div id="jurnal-module" class="module-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Form Jurnal Pembelajaran -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Jurnal Pembelajaran Harian</h2>
+                    
+                    <form class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>Matematika</option>
+                                    <option>Fisika</option>
+                                    <option>Kimia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>X-A</option>
+                                    <option>X-B</option>
+                                    <option>XI-A</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Topik Pembelajaran</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Contoh: Fungsi Kuadrat dan Grafiknya">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Materi yang Disampaikan</label>
+                            <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-24" placeholder="Jelaskan materi yang telah disampaikan..."></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Lampiran File</label>
+                            <input type="file" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Catatan Penting</label>
+                            <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-20" placeholder="Catatan khusus selama pembelajaran..."></textarea>
+                        </div>
+
+                        <button type="button" onclick="saveJournal()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                            💾 Simpan Jurnal
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Dashboard Guru -->
+                <div class="space-y-6">
+                    <!-- Jadwal Hari Ini -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Jadwal Hari Ini</h2>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                                <div>
+                                    <p class="font-medium text-gray-800">Matematika - X-A</p>
+                                    <p class="text-sm text-gray-600">08:00 - 09:30</p>
+                                </div>
+                                <span class="text-xs bg-green-500 text-white px-2 py-1 rounded-full">Selesai</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+                                <div>
+                                    <p class="font-medium text-gray-800">Matematika - X-B</p>
+                                    <p class="text-sm text-gray-600">10:00 - 11:30</p>
+                                </div>
+                                <span class="text-xs bg-yellow-500 text-white px-2 py-1 rounded-full">Berlangsung</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border-l-4 border-gray-300">
+                                <div>
+                                    <p class="font-medium text-gray-800">Matematika - XI-A</p>
+                                    <p class="text-sm text-gray-600">13:00 - 14:30</p>
+                                </div>
+                                <span class="text-xs bg-gray-500 text-white px-2 py-1 rounded-full">Akan Datang</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Dashboard -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Ringkasan Dashboard</h2>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-blue-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-blue-600">3</div>
+                                <div class="text-sm text-blue-800">Kelas Diampu</div>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-green-600">87%</div>
+                                <div class="text-sm text-green-800">Rata-rata Kehadiran</div>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-purple-600">12</div>
+                                <div class="text-sm text-purple-800">Tugas Aktif</div>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-orange-600">5</div>
+                                <div class="text-sm text-orange-800">Deadline Minggu Ini</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Riwayat Jurnal -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">Riwayat Jurnal Pembelajaran</h2>
+                    <button onclick="exportToExcel('journal')" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        📊 Export Excel
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Tanggal</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Mata Pelajaran</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Kelas</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Topik</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">15 Nov 2024</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">X-A</td>
+                                <td class="px-4 py-3 text-gray-600">Fungsi Kuadrat dan Grafiknya</td>
+                                <td class="px-4 py-3">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">👁️ Lihat</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">14 Nov 2024</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">X-B</td>
+                                <td class="px-4 py-3 text-gray-600">Persamaan Linear Dua Variabel</td>
+                                <td class="px-4 py-3">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">👁️ Lihat</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modul 3: Penilaian dan Analisis Siswa -->
+        <div id="penilaian-module" class="module-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Form Penilaian -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Form Penilaian Komprehensif</h2>
+                    
+                    <form class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>Matematika</option>
+                                    <option>Fisika</option>
+                                    <option>Kimia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>X-A</option>
+                                    <option>X-B</option>
+                                    <option>XI-A</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Siswa</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>Ahmad Syahrul</option>
+                                <option>Siti Permata</option>
+                                <option>Rina Handayani</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Penilaian</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>Nilai Harian</option>
+                                <option>Tugas</option>
+                                <option>Ujian</option>
+                                <option>Keterampilan (Praktik)</option>
+                                <option>Sikap (Disiplin/Kerja Sama)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Penilaian</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Contoh: Tugas Individu Bab 1 - Fungsi Kuadrat">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nilai</label>
+                            <input type="number" min="0" max="100" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="0-100">
+                        </div>
+
+                        <button type="button" onclick="saveGrade()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                            💾 Simpan Nilai
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Analisis Kinerja Siswa -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Analisis Kinerja Siswa</h2>
+                    
+                    <div class="mb-4">
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            <option>Ahmad Syahrul - X-A</option>
+                            <option>Siti Permata - X-A</option>
+                            <option>Rina Handayani - X-A</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                        <canvas id="performance-chart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-3 rounded-lg text-center">
+                            <div class="text-lg font-bold text-blue-600">85.5</div>
+                            <div class="text-xs text-blue-800">Rata-rata Nilai</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg text-center">
+                            <div class="text-lg font-bold text-green-600">B+</div>
+                            <div class="text-xs text-green-800">Grade Terakhir</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-yellow-50 rounded-lg">
+                        <p class="text-sm text-yellow-800">
+                            <strong>Rekomendasi:</strong> Siswa menunjukkan peningkatan konsisten. Perlu perhatian lebih pada materi geometri.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Penilaian -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">Data Penilaian Siswa</h2>
+                    <button onclick="exportToExcel('grades')" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        📊 Export Excel
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Nama Siswa</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Mata Pelajaran</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Jenis Penilaian</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Deskripsi</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Nilai</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-700">Tanggal</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">Ahmad Syahrul</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">Tugas</td>
+                                <td class="px-4 py-3 text-gray-600">Tugas Individu Bab 1</td>
+                                <td class="px-4 py-3"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">88</span></td>
+                                <td class="px-4 py-3 text-gray-600">15 Nov 2024</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 text-gray-800">Siti Permata</td>
+                                <td class="px-4 py-3 text-gray-600">Matematika</td>
+                                <td class="px-4 py-3 text-gray-600">Ujian</td>
+                                <td class="px-4 py-3 text-gray-600">UTS Semester 1</td>
+                                <td class="px-4 py-3"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">92</span></td>
+                                <td class="px-4 py-3 text-gray-600">14 Nov 2024</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modul 4: Interaksi Pembelajaran -->
+        <div id="interaksi-module" class="module-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Tugas dan Kuis Online -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Tugas dan Kuis Online</h2>
+                    
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jenis</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>Tugas</option>
+                                <option>Kuis</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>Matematika</option>
+                                    <option>Fisika</option>
+                                    <option>Kimia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>X-A</option>
+                                    <option>X-B</option>
+                                    <option>XI-A</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Judul Tugas/Kuis</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Contoh: Latihan Soal Fungsi Kuadrat">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
+                            <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-24" placeholder="Jelaskan instruksi tugas atau kuis..."></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai</label>
+                                <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Selesai</label>
+                                <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">File Lampiran</label>
+                            <input type="file" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+
+                        <button type="button" onclick="createAssignment()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                            📝 Buat Tugas/Kuis
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pustaka Materi Tambahan -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Pustaka Materi Tambahan</h2>
+                    
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Materi</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>PDF</option>
+                                <option>Video</option>
+                                <option>Link Website</option>
+                                <option>Presentasi</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>Matematika</option>
+                                    <option>Fisika</option>
+                                    <option>Kimia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                    <option>X-A</option>
+                                    <option>X-B</option>
+                                    <option>XI-A</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Judul Materi</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Contoh: Modul Pembelajaran Fungsi Kuadrat">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
+                            <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-20" placeholder="Jelaskan isi materi..."></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">File/Link</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Upload file atau masukkan link">
+                        </div>
+
+                        <button type="button" onclick="uploadMaterial()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition-colors">
+                            📚 Upload Materi
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Daftar Tugas Aktif -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-6">Daftar Tugas dan Kuis Aktif</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">Tugas</span>
+                            <span class="text-xs text-gray-500">X-A</span>
+                        </div>
+                        <h3 class="font-medium text-gray-800 mb-2">Latihan Soal Fungsi Kuadrat</h3>
+                        <p class="text-sm text-gray-600 mb-3">Matematika</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>Deadline: 20 Nov 2024</span>
+                            <span class="text-green-600 font-medium">15/30 selesai</span>
+                        </div>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-medium">Kuis</span>
+                            <span class="text-xs text-gray-500">X-B</span>
+                        </div>
+                        <h3 class="font-medium text-gray-800 mb-2">Kuis Persamaan Linear</h3>
+                        <p class="text-sm text-gray-600 mb-3">Matematika</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>Deadline: 18 Nov 2024</span>
+                            <span class="text-yellow-600 font-medium">8/28 selesai</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pustaka Materi -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-6">Pustaka Materi Tersedia</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">PDF</span>
+                            <span class="text-xs text-gray-500">X-A</span>
+                        </div>
+                        <h3 class="font-medium text-gray-800 mb-2">Modul Fungsi Kuadrat</h3>
+                        <p class="text-sm text-gray-600 mb-3">Matematika</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>Upload: 10 Nov 2024</span>
+                            <button class="text-blue-600 hover:text-blue-800">📥 Download</button>
+                        </div>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Video</span>
+                            <span class="text-xs text-gray-500">X-B</span>
+                        </div>
+                        <h3 class="font-medium text-gray-800 mb-2">Tutorial Grafik Fungsi</h3>
+                        <p class="text-sm text-gray-600 mb-3">Matematika</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>Upload: 8 Nov 2024</span>
+                            <button class="text-blue-600 hover:text-blue-800">▶️ Tonton</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modul 5: Manajemen Database -->
+        <div id="database-module" class="module-content hidden">
+            <!-- Database Overview -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">Overview Database</h2>
+                    <div class="flex space-x-2">
+                        <button onclick="backupDatabase()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            💾 Backup Database
+                        </button>
+                        <button onclick="importDatabase()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            📥 Import Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-blue-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="total-students">150</div>
+                        <div class="text-sm text-blue-800">Total Siswa</div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-green-600" id="total-teachers">12</div>
+                        <div class="text-sm text-green-800">Total Guru</div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-purple-600" id="total-classes">8</div>
+                        <div class="text-sm text-purple-800">Total Kelas</div>
+                    </div>
+                    <div class="bg-orange-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-orange-600" id="total-subjects">6</div>
+                        <div class="text-sm text-orange-800">Mata Pelajaran</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Tables Management -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Table Selector -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Pilih Tabel Database</h2>
+                    
+                    <div class="space-y-3">
+                        <button onclick="selectTable('students')" class="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition-colors table-btn" data-table="students">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-medium text-gray-800">👥 Data Siswa</h3>
+                                    <p class="text-sm text-gray-600">Kelola data siswa, kelas, dan informasi pribadi</p>
+                                </div>
+                                <span class="text-sm text-gray-500">150 records</span>
+                            </div>
+                        </button>
+
+                        <button onclick="selectTable('teachers')" class="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition-colors table-btn" data-table="teachers">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-medium text-gray-800">👨‍🏫 Data Guru</h3>
+                                    <p class="text-sm text-gray-600">Kelola data guru dan mata pelajaran yang diampu</p>
+                                </div>
+                                <span class="text-sm text-gray-500">12 records</span>
+                            </div>
+                        </button>
+
+                        <button onclick="selectTable('classes')" class="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition-colors table-btn" data-table="classes">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-medium text-gray-800">🏫 Data Kelas</h3>
+                                    <p class="text-sm text-gray-600">Kelola kelas, wali kelas, dan kapasitas</p>
+                                </div>
+                                <span class="text-sm text-gray-500">8 records</span>
+                            </div>
+                        </button>
+
+                        <button onclick="selectTable('subjects')" class="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition-colors table-btn" data-table="subjects">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-medium text-gray-800">📚 Mata Pelajaran</h3>
+                                    <p class="text-sm text-gray-600">Kelola mata pelajaran dan kurikulum</p>
+                                </div>
+                                <span class="text-sm text-gray-500">6 records</span>
+                            </div>
+                        </button>
+
+                        <button onclick="selectTable('attendance')" class="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition-colors table-btn" data-table="attendance">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-medium text-gray-800">📋 Data Presensi</h3>
+                                    <p class="text-sm text-gray-600">Kelola riwayat kehadiran siswa</p>
+                                </div>
+                                <span class="text-sm text-gray-500">2,450 records</span>
+                            </div>
+                        </button>
+
+                        <button onclick="selectTable('grades')" class="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition-colors table-btn" data-table="grades">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-medium text-gray-800">📊 Data Nilai</h3>
+                                    <p class="text-sm text-gray-600">Kelola nilai dan penilaian siswa</p>
+                                </div>
+                                <span class="text-sm text-gray-500">1,890 records</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add/Edit Form -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-gray-800" id="form-title">Tambah Data Baru</h2>
+                        <button onclick="clearForm()" class="text-gray-500 hover:text-gray-700 text-sm">
+                            🔄 Reset Form
+                        </button>
+                    </div>
+                    
+                    <div id="dynamic-form">
+                        <p class="text-gray-500 text-center py-8">Pilih tabel terlebih dahulu untuk menampilkan form</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table Display -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800" id="table-title">Data Tabel</h2>
+                    <div class="flex space-x-2">
+                        <input type="text" id="search-input" placeholder="Cari data..." class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-64" onkeyup="searchTable()">
+                        <button onclick="exportTableData()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            📊 Export
+                        </button>
+                    </div>
+                </div>
+
+                <div id="table-container" class="overflow-x-auto">
+                    <p class="text-gray-500 text-center py-8">Pilih tabel untuk menampilkan data</p>
+                </div>
+
+                <!-- Pagination -->
+                <div id="pagination" class="flex items-center justify-between mt-6 hidden">
+                    <div class="text-sm text-gray-600">
+                        Menampilkan <span id="showing-start">1</span> - <span id="showing-end">10</span> dari <span id="total-records">0</span> data
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="previousPage()" class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50" id="prev-btn">Sebelumnya</button>
+                        <button onclick="nextPage()" class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50" id="next-btn">Selanjutnya</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SQL Query Console (Advanced) -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">SQL Query Console</h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-red-600">⚠️ Mode Advanced</span>
+                        <button onclick="toggleSQLConsole()" class="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm transition-colors">
+                            Tampilkan/Sembunyikan
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sql-console" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Query SQL</label>
+                        <textarea id="sql-query" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-24 font-mono" placeholder="SELECT * FROM students WHERE class = 'X-A'"></textarea>
+                    </div>
+                    
+                    <div class="flex space-x-2 mb-4">
+                        <button onclick="executeSQLQuery()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            ▶️ Execute Query
+                        </button>
+                        <button onclick="clearSQLQuery()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            🗑️ Clear
+                        </button>
+                    </div>
+
+                    <div id="sql-result" class="bg-gray-50 p-4 rounded-lg min-h-24">
+                        <p class="text-gray-500 text-sm">Hasil query akan ditampilkan di sini...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let qrTimer = 300; // 5 minutes in seconds
+        let qrInterval;
+        let currentQRCode = '';
+        let currentTable = '';
+        let currentPage = 1;
+        let recordsPerPage = 10;
+        let editingId = null;
+
+        // Sample database data
+        let database = {
+            students: [
+                {id: 1, name: 'Ahmad Syahrul', class: 'X-A', nis: '2024001', email: 'ahmad@email.com', phone: '081234567890', address: 'Jl. Merdeka No. 1'},
+                {id: 2, name: 'Siti Permata', class: 'X-A', nis: '2024002', email: 'siti@email.com', phone: '081234567891', address: 'Jl. Sudirman No. 2'},
+                {id: 3, name: 'Rina Handayani', class: 'X-B', nis: '2024003', email: 'rina@email.com', phone: '081234567892', address: 'Jl. Thamrin No. 3'},
+                {id: 4, name: 'Akhmad Susanto', class: 'XI-A', nis: '2024004', email: 'budi@email.com', phone: '081234567893', address: 'Jl. Gatot Subroto No. 4'},
+                {id: 5, name: 'Maya Sari', class: 'XI-A', nis: '2024005', email: 'maya@email.com', phone: '081234567894', address: 'Jl. Diponegoro No. 5'}
+            ],
+            teachers: [
+                {id: 1, name: 'Pak Akhmad Susanto', subject: 'Konsentrasi Pilihan', nip: '196501011990031001', email: 'budi.guru@email.com', phone: '081234567800'},
+                {id: 2, name: 'Bu Sari Dewi', subject: 'Fisika', nip: '197002021991032002', email: 'sari.guru@email.com', phone: '081234567801'},
+                {id: 3, name: 'Pak Ahmad Yani', subject: 'Kimia', nip: '198003031992033003', email: 'ahmad.guru@email.com', phone: '081234567802'}
+            ],
+            classes: [
+                {id: 1, name: 'X-A', capacity: 30, homeroom_teacher: 'Pak Budi Santoso', current_students: 28},
+                {id: 2, name: 'X-B', capacity: 30, homeroom_teacher: 'Bu Sari Dewi', current_students: 29},
+                {id: 3, name: 'XI-A', capacity: 32, homeroom_teacher: 'Pak Ahmad Yani', current_students: 31}
+            ],
+            subjects: [
+                {id: 1, name: 'Matematika', code: 'MTK', credit_hours: 4, description: 'Mata pelajaran matematika dasar'},
+                {id: 2, name: 'Fisika', code: 'FIS', credit_hours: 3, description: 'Mata pelajaran fisika dasar'},
+                {id: 3, name: 'Kimia', code: 'KIM', credit_hours: 3, description: 'Mata pelajaran kimia dasar'}
+            ],
+            attendance: [
+                {id: 1, student_name: 'Ahmad Syahrul', class: 'X-A', subject: 'Matematika', date: '2024-11-15', status: 'Hadir', time: '08:15'},
+                {id: 2, student_name: 'Siti Permata', class: 'X-A', subject: 'Matematika', date: '2024-11-15', status: 'Hadir', time: '08:12'},
+                {id: 3, student_name: 'Rina Handayani', class: 'X-A', subject: 'Matematika', date: '2024-11-15', status: 'Izin', time: '-'}
+            ],
+            grades: [
+                {id: 1, student_name: 'Ahmad Syahrul', subject: 'Matematika', assessment_type: 'Tugas', description: 'Tugas Individu Bab 1', grade: 88, date: '2024-11-15'},
+                {id: 2, student_name: 'Siti Permata', subject: 'Matematika', assessment_type: 'Ujian', description: 'UTS Semester 1', grade: 92, date: '2024-11-14'},
+                {id: 3, student_name: 'Rina Handayani', subject: 'Matematika', assessment_type: 'Tugas', description: 'Tugas Kelompok Bab 2', grade: 85, date: '2024-11-13'}
+            ]
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            generateNewQR();
+            initializeChart();
+            startQRTimer();
+        });
+
+        // Module navigation
+        function showModule(moduleId) {
+            // Hide all modules
+            const modules = document.querySelectorAll('.module-content');
+            modules.forEach(module => module.classList.add('hidden'));
+            
+            // Show selected module
+            document.getElementById(moduleId + '-module').classList.remove('hidden');
+            
+            // Update tab styles
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-blue-50');
+                tab.classList.add('text-gray-600');
+            });
+            
+            const activeTab = document.querySelector(`[data-module="${moduleId}"]`);
+            activeTab.classList.remove('text-gray-600');
+            activeTab.classList.add('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-blue-50');
+        }
+
+        // QR Code functions
+        function generateNewQR() {
+            const canvas = document.getElementById('qr-code');
+            const timestamp = new Date().getTime();
+            const qrData = `PRESENSI_${timestamp}_MATH_XA`;
+            currentQRCode = qrData;
+            
+            QRCode.toCanvas(canvas, qrData, {
+                width: 200,
+                height: 200,
+                colorDark: '#1e40af',
+                colorLight: '#ffffff'
+            }, function (error) {
+                if (error) console.error(error);
+            });
+            
+            // Reset timer
+            qrTimer = 300;
+            updateQRTimer();
+        }
+
+        function startQRTimer() {
+            qrInterval = setInterval(() => {
+                qrTimer--;
+                updateQRTimer();
+                
+                if (qrTimer <= 0) {
+                    generateNewQR();
+                }
+            }, 1000);
+        }
+
+        function updateQRTimer() {
+            const minutes = Math.floor(qrTimer / 60);
+            const seconds = qrTimer % 60;
+            document.getElementById('qr-timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Chart initialization
+        function initializeChart() {
+            const ctx = document.getElementById('performance-chart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Sep', 'Okt', 'Nov'],
+                    datasets: [{
+                        label: 'Nilai Rata-rata',
+                        data: [78, 82, 85.5],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 70,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Export functions
+        function exportToExcel(type) {
+            // Create sample data for demonstration
+            let data = [];
+            let filename = '';
+            
+            switch(type) {
+                case 'attendance':
+                    data = [
+                        ['Nama Siswa', 'Kelas', 'Mata Pelajaran', 'Tanggal', 'Status', 'Waktu'],
+                        ['Ahmad Syahrul', 'X-A', 'Matematika', '15 Nov 2024', 'Hadir', '08:15'],
+                        ['Siti Permata', 'X-A', 'Matematika', '15 Nov 2024', 'Hadir', '08:12'],
+                        ['Rina Handayani', 'X-A', 'Matematika', '15 Nov 2024', 'Izin', '-']
+                    ];
+                    filename = 'laporan_kehadiran.csv';
+                    break;
+                case 'journal':
+                    data = [
+                        ['Tanggal', 'Mata Pelajaran', 'Kelas', 'Topik', 'Materi', 'Catatan'],
+                        ['15 Nov 2024', 'Matematika', 'X-A', 'Fungsi Kuadrat', 'Pengenalan konsep fungsi kuadrat', 'Siswa antusias'],
+                        ['14 Nov 2024', 'Matematika', 'X-B', 'Persamaan Linear', 'Metode eliminasi dan substitusi', 'Perlu latihan lebih']
+                    ];
+                    filename = 'jurnal_pembelajaran.csv';
+                    break;
+                case 'grades':
+                    data = [
+                        ['Nama Siswa', 'Mata Pelajaran', 'Jenis Penilaian', 'Deskripsi', 'Nilai', 'Tanggal'],
+                        ['Ahmad Syahrul', 'Matematika', 'Tugas', 'Tugas Individu Bab 1', '88', '15 Nov 2024'],
+                        ['Siti Permata', 'Matematika', 'Ujian', 'UTS Semester 1', '92', '14 Nov 2024']
+                    ];
+                    filename = 'data_penilaian.csv';
+                    break;
+            }
+            
+            // Convert to CSV
+            const csvContent = data.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            
+            // Create download link
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification(`Data berhasil di-export ke ${filename}`, 'success');
+        }
+
+        function exportToPDF(type) {
+            // For demonstration, we'll show a notification
+            // In a real application, you would use a PDF library like jsPDF
+            showNotification('Fitur export PDF akan segera tersedia', 'info');
+        }
+
+        // Form submission functions
+        function saveJournal() {
+            showNotification('Jurnal pembelajaran berhasil disimpan!', 'success');
+            // Reset form
+            document.querySelector('#jurnal-module form').reset();
+        }
+
+        function saveGrade() {
+            showNotification('Nilai siswa berhasil disimpan!', 'success');
+            // Reset form
+            document.querySelector('#penilaian-module form').reset();
+        }
+
+        function createAssignment() {
+            showNotification('Tugas/Kuis berhasil dibuat!', 'success');
+            // Reset form
+            document.querySelector('#interaksi-module form').reset();
+        }
+
+        function uploadMaterial() {
+            showNotification('Materi berhasil diupload ke pustaka!', 'success');
+            // Reset form
+            document.querySelectorAll('#interaksi-module form')[1].reset();
+        }
+
+        // Filter function
+        function filterAttendance() {
+            showNotification('Filter berhasil diterapkan', 'info');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white max-w-sm fade-in`;
+            
+            switch(type) {
+                case 'success':
+                    notification.classList.add('bg-green-500');
+                    break;
+                case 'error':
+                    notification.classList.add('bg-red-500');
+                    break;
+                case 'warning':
+                    notification.classList.add('bg-yellow-500');
+                    break;
+                default:
+                    notification.classList.add('bg-blue-500');
+            }
+            
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        ✕
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Simulate real-time attendance updates
+        setInterval(() => {
+            const hadirCount = document.getElementById('hadir-count');
+            const tidakHadirCount = document.getElementById('tidak-hadir-count');
+            
+            // Randomly update attendance (for demonstration)
+            if (Math.random() > 0.95) {
+                const currentHadir = parseInt(hadirCount.textContent);
+                const currentTidakHadir = parseInt(tidakHadirCount.textContent);
+                
+                if (currentTidakHadir > 0) {
+                    hadirCount.textContent = currentHadir + 1;
+                    tidakHadirCount.textContent = currentTidakHadir - 1;
+                    showNotification('Siswa baru melakukan presensi!', 'success');
+                }
+            }
+        }, 10000); // Check every 10 seconds
+
+        // Database Management Functions
+        function selectTable(tableName) {
+            currentTable = tableName;
+            currentPage = 1;
+            editingId = null;
+            
+            // Update table button styles
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'border-blue-300');
+                btn.classList.add('border-gray-200');
+            });
+            
+            document.querySelector(`[data-table="${tableName}"]`).classList.add('bg-blue-50', 'border-blue-300');
+            document.querySelector(`[data-table="${tableName}"]`).classList.remove('border-gray-200');
+            
+            // Generate form and display table
+            generateForm(tableName);
+            displayTable(tableName);
+            
+            // Update titles
+            const tableNames = {
+                students: 'Data Siswa',
+                teachers: 'Data Guru', 
+                classes: 'Data Kelas',
+                subjects: 'Mata Pelajaran',
+                attendance: 'Data Presensi',
+                grades: 'Data Nilai'
+            };
+            
+            document.getElementById('form-title').textContent = `Tambah ${tableNames[tableName]}`;
+            document.getElementById('table-title').textContent = tableNames[tableName];
+        }
+
+        function generateForm(tableName) {
+            const formContainer = document.getElementById('dynamic-form');
+            let formHTML = '<form class="space-y-4" onsubmit="saveRecord(event)">';
+            
+            const formFields = {
+                students: [
+                    {name: 'name', label: 'Nama Lengkap', type: 'text', required: true},
+                    {name: 'nis', label: 'NIS', type: 'text', required: true},
+                    {name: 'class', label: 'Kelas', type: 'select', options: ['X-A', 'X-B', 'XI-A', 'XI-B'], required: true},
+                    {name: 'email', label: 'Email', type: 'email', required: true},
+                    {name: 'phone', label: 'No. Telepon', type: 'tel', required: true},
+                    {name: 'address', label: 'Alamat', type: 'textarea', required: true}
+                ],
+                teachers: [
+                    {name: 'name', label: 'Nama Lengkap', type: 'text', required: true},
+                    {name: 'nip', label: 'NIP', type: 'text', required: true},
+                    {name: 'subject', label: 'Mata Pelajaran', type: 'select', options: ['Matematika', 'Fisika', 'Kimia', 'Biologi'], required: true},
+                    {name: 'email', label: 'Email', type: 'email', required: true},
+                    {name: 'phone', label: 'No. Telepon', type: 'tel', required: true}
+                ],
+                classes: [
+                    {name: 'name', label: 'Nama Kelas', type: 'text', required: true},
+                    {name: 'capacity', label: 'Kapasitas', type: 'number', required: true},
+                    {name: 'homeroom_teacher', label: 'Wali Kelas', type: 'text', required: true},
+                    {name: 'current_students', label: 'Jumlah Siswa Saat Ini', type: 'number', required: true}
+                ],
+                subjects: [
+                    {name: 'name', label: 'Nama Mata Pelajaran', type: 'text', required: true},
+                    {name: 'code', label: 'Kode', type: 'text', required: true},
+                    {name: 'credit_hours', label: 'Jam Pelajaran', type: 'number', required: true},
+                    {name: 'description', label: 'Deskripsi', type: 'textarea', required: true}
+                ],
+                attendance: [
+                    {name: 'student_name', label: 'Nama Siswa', type: 'text', required: true},
+                    {name: 'class', label: 'Kelas', type: 'select', options: ['X-A', 'X-B', 'XI-A', 'XI-B'], required: true},
+                    {name: 'subject', label: 'Mata Pelajaran', type: 'select', options: ['Matematika', 'Fisika', 'Kimia'], required: true},
+                    {name: 'date', label: 'Tanggal', type: 'date', required: true},
+                    {name: 'status', label: 'Status', type: 'select', options: ['Hadir', 'Izin', 'Sakit', 'Alfa'], required: true},
+                    {name: 'time', label: 'Waktu', type: 'time', required: false}
+                ],
+                grades: [
+                    {name: 'student_name', label: 'Nama Siswa', type: 'text', required: true},
+                    {name: 'subject', label: 'Mata Pelajaran', type: 'select', options: ['Matematika', 'Fisika', 'Kimia'], required: true},
+                    {name: 'assessment_type', label: 'Jenis Penilaian', type: 'select', options: ['Tugas', 'Ujian', 'Kuis', 'Praktik'], required: true},
+                    {name: 'description', label: 'Deskripsi', type: 'text', required: true},
+                    {name: 'grade', label: 'Nilai', type: 'number', min: 0, max: 100, required: true},
+                    {name: 'date', label: 'Tanggal', type: 'date', required: true}
+                ]
+            };
+            
+            formFields[tableName].forEach(field => {
+                if (field.type === 'select') {
+                    formHTML += `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${field.label}</label>
+                            <select name="${field.name}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" ${field.required ? 'required' : ''}>
+                                <option value="">Pilih ${field.label}</option>
+                                ${field.options.map(option => `<option value="${option}">${option}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                } else if (field.type === 'textarea') {
+                    formHTML += `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${field.label}</label>
+                            <textarea name="${field.name}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-20" ${field.required ? 'required' : ''}></textarea>
+                        </div>
+                    `;
+                } else {
+                    formHTML += `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${field.label}</label>
+                            <input type="${field.type}" name="${field.name}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" 
+                                ${field.required ? 'required' : ''} 
+                                ${field.min !== undefined ? `min="${field.min}"` : ''}
+                                ${field.max !== undefined ? `max="${field.max}"` : ''}>
+                        </div>
+                    `;
+                }
+            });
+            
+            formHTML += `
+                <div class="flex space-x-2">
+                    <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        💾 Simpan Data
+                    </button>
+                    <button type="button" onclick="clearForm()" class="px-4 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        🔄 Reset
+                    </button>
+                </div>
+            </form>`;
+            
+            formContainer.innerHTML = formHTML;
+        }
+
+        function displayTable(tableName) {
+            const tableContainer = document.getElementById('table-container');
+            const data = database[tableName];
+            
+            if (!data || data.length === 0) {
+                tableContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Tidak ada data</p>';
+                return;
+            }
+            
+            // Get column headers
+            const headers = Object.keys(data[0]).filter(key => key !== 'id');
+            
+            // Calculate pagination
+            const startIndex = (currentPage - 1) * recordsPerPage;
+            const endIndex = startIndex + recordsPerPage;
+            const paginatedData = data.slice(startIndex, endIndex);
+            
+            let tableHTML = `
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-medium text-gray-700">No</th>
+                            ${headers.map(header => `<th class="px-4 py-3 text-left font-medium text-gray-700">${header.replace('_', ' ').toUpperCase()}</th>`).join('')}
+                            <th class="px-4 py-3 text-left font-medium text-gray-700">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+            `;
+            
+            paginatedData.forEach((row, index) => {
+                tableHTML += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-gray-800">${startIndex + index + 1}</td>
+                        ${headers.map(header => `<td class="px-4 py-3 text-gray-600">${row[header] || '-'}</td>`).join('')}
+                        <td class="px-4 py-3">
+                            <button onclick="editRecord(${row.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-2">✏️ Edit</button>
+                            <button onclick="deleteRecord(${row.id})" class="text-red-600 hover:text-red-800 text-sm">🗑️ Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            tableContainer.innerHTML = tableHTML;
+            
+            // Update pagination
+            updatePagination(data.length);
+        }
+
+        function updatePagination(totalRecords) {
+            const pagination = document.getElementById('pagination');
+            const totalPages = Math.ceil(totalRecords / recordsPerPage);
+            
+            if (totalPages <= 1) {
+                pagination.classList.add('hidden');
+                return;
+            }
+            
+            pagination.classList.remove('hidden');
+            
+            const startRecord = (currentPage - 1) * recordsPerPage + 1;
+            const endRecord = Math.min(currentPage * recordsPerPage, totalRecords);
+            
+            document.getElementById('showing-start').textContent = startRecord;
+            document.getElementById('showing-end').textContent = endRecord;
+            document.getElementById('total-records').textContent = totalRecords;
+            
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage === totalPages;
+        }
+
+        function saveRecord(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const record = {};
+            
+            for (let [key, value] = formData.entries()) {
+                record[key] = value;
+            }
+            
+            if (editingId) {
+                // Update existing record
+                const index = database[currentTable].findIndex(item => item.id === editingId);
+                if (index !== -1) {
+                    record.id = editingId;
+                    database[currentTable][index] = record;
+                    showNotification('Data berhasil diperbarui!', 'success');
+                    editingId = null;
+                    document.getElementById('form-title').textContent = `Tambah ${document.getElementById('form-title').textContent.split(' ').slice(1).join(' ')}`;
+                }
+            } else {
+                // Add new record
+                record.id = Math.max(...database[currentTable].map(item => item.id), 0) + 1;
+                database[currentTable].push(record);
+                showNotification('Data berhasil ditambahkan!', 'success');
+            }
+            
+            // Refresh table and clear form
+            displayTable(currentTable);
+            clearForm();
+        }
+
+        function editRecord(id) {
+            const record = database[currentTable].find(item => item.id === id);
+            if (!record) return;
+            
+            editingId = id;
+            
+            // Fill form with record data
+            const form = document.querySelector('#dynamic-form form');
+            Object.keys(record).forEach(key => {
+                if (key !== 'id') {
+                    const input = form.querySelector(`[name="${key}"]`);
+                    if (input) {
+                        input.value = record[key];
+                    }
+                }
+            });
+            
+            // Update form title
+            const tableNames = {
+                students: 'Data Siswa',
+                teachers: 'Data Guru', 
+                classes: 'Data Kelas',
+                subjects: 'Mata Pelajaran',
+                attendance: 'Data Presensi',
+                grades: 'Data Nilai'
+            };
+            
+            document.getElementById('form-title').textContent = `Edit ${tableNames[currentTable]}`;
+            showNotification('Data dimuat untuk diedit', 'info');
+        }
+
+        function deleteRecord(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                const index = database[currentTable].findIndex(item => item.id === id);
+                if (index !== -1) {
+                    database[currentTable].splice(index, 1);
+                    displayTable(currentTable);
+                    showNotification('Data berhasil dihapus!', 'success');
+                }
+            }
+        }
+
+        function clearForm() {
+            const form = document.querySelector('#dynamic-form form');
+            if (form) {
+                form.reset();
+                editingId = null;
+                
+                const tableNames = {
+                    students: 'Data Siswa',
+                    teachers: 'Data Guru', 
+                    classes: 'Data Kelas',
+                    subjects: 'Mata Pelajaran',
+                    attendance: 'Data Presensi',
+                    grades: 'Data Nilai'
+                };
+                
+                if (currentTable) {
+                    document.getElementById('form-title').textContent = `Tambah ${tableNames[currentTable]}`;
+                }
+            }
+        }
+
+        function searchTable() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            if (!currentTable || !searchTerm) {
+                displayTable(currentTable);
+                return;
+            }
+            
+            const filteredData = database[currentTable].filter(record => {
+                return Object.values(record).some(value => 
+                    value.toString().toLowerCase().includes(searchTerm)
+                );
+            });
+            
+            // Display filtered results
+            const tableContainer = document.getElementById('table-container');
+            const headers = Object.keys(filteredData[0] || {}).filter(key => key !== 'id');
+            
+            let tableHTML = `
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-medium text-gray-700">No</th>
+                            ${headers.map(header => `<th class="px-4 py-3 text-left font-medium text-gray-700">${header.replace('_', ' ').toUpperCase()}</th>`).join('')}
+                            <th class="px-4 py-3 text-left font-medium text-gray-700">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+            `;
+            
+            filteredData.forEach((row, index) => {
+                tableHTML += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-gray-800">${index + 1}</td>
+                        ${headers.map(header => `<td class="px-4 py-3 text-gray-600">${row[header] || '-'}</td>`).join('')}
+                        <td class="px-4 py-3">
+                            <button onclick="editRecord(${row.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-2">✏️ Edit</button>
+                            <button onclick="deleteRecord(${row.id})" class="text-red-600 hover:text-red-800 text-sm">🗑️ Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            tableContainer.innerHTML = tableHTML;
+            
+            document.getElementById('pagination').classList.add('hidden');
+        }
+
+        function exportTableData() {
+            if (!currentTable) {
+                showNotification('Pilih tabel terlebih dahulu', 'warning');
+                return;
+            }
+            
+            const data = database[currentTable];
+            const headers = Object.keys(data[0] || {});
+            
+            // Convert to CSV
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(header => row[header] || '').join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `${currentTable}_export.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification(`Data ${currentTable} berhasil di-export!`, 'success');
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayTable(currentTable);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(database[currentTable].length / recordsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayTable(currentTable);
+            }
+        }
+
+        function backupDatabase() {
+            const backup = JSON.stringify(database, null, 2);
+            const blob = new Blob([backup], { type: 'application/json' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `database_backup_${new Date().toISOString().split('T')[0]}.json`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Database berhasil di-backup!', 'success');
+        }
+
+        function importDatabase() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            database = importedData;
+                            showNotification('Database berhasil di-import!', 'success');
+                            
+                            // Refresh current table if any
+                            if (currentTable) {
+                                displayTable(currentTable);
+                            }
+                        } catch (error) {
+                            showNotification('File tidak valid!', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function toggleSQLConsole() {
+            const console = document.getElementById('sql-console');
+            console.classList.toggle('hidden');
+        }
+
+        function executeSQLQuery() {
+            const query = document.getElementById('sql-query').value.trim();
+            const resultDiv = document.getElementById('sql-result');
+            
+            if (!query) {
+                resultDiv.innerHTML = '<p class="text-red-500 text-sm">Masukkan query SQL terlebih dahulu</p>';
+                return;
+            }
+            
+            // Simple SQL parser for demonstration
+            try {
+                let result = '';
+                
+                if (query.toLowerCase().startsWith('select')) {
+                    // Parse SELECT query
+                    const tableMatch = query.match(/from\s+(\w+)/i);
+                    if (tableMatch && database[tableMatch[1]]) {
+                        const tableName = tableMatch[1];
+                        const data = database[tableName];
+                        
+                        result = `<div class="text-sm">
+                            <p class="font-medium text-green-600 mb-2">Query berhasil dieksekusi</p>
+                            <p class="text-gray-600 mb-2">Menampilkan ${data.length} baris dari tabel ${tableName}</p>
+                            <div class="bg-white border rounded p-2 max-h-40 overflow-auto">
+                                <pre class="text-xs">${JSON.stringify(data.slice(0, 5), null, 2)}</pre>
+                                ${data.length > 5 ? '<p class="text-xs text-gray-500 mt-2">... dan ' + (data.length - 5) + ' baris lainnya</p>' : ''}
+                            </div>
+                        </div>`;
+                    } else {
+                        result = '<p class="text-red-500 text-sm">Tabel tidak ditemukan</p>';
+                    }
+                } else {
+                    result = '<p class="text-yellow-600 text-sm">Hanya query SELECT yang didukung dalam demo ini</p>';
+                }
+                
+                resultDiv.innerHTML = result;
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="text-red-500 text-sm">Error: ${error.message}</p>`;
+            }
+        }
+
+        function clearSQLQuery() {
+            document.getElementById('sql-query').value = '';
+            document.getElementById('sql-result').innerHTML = '<p class="text-gray-500 text-sm">Hasil query akan ditampilkan di sini...</p>';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a7aec567e7ab47',t:'MTc1NDQxMTQ2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
